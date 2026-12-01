@@ -1,13 +1,14 @@
 ---
 name: kmp-code-quality
 description: >
-  Sets up Ktlint (formatting) and Detekt (code smells + architecture rules) for a KMP project.
-  Both run as CI gates. Ktlint is near-zero config. Detekt architecture rules enforce the
-  6-layer module boundary contract from kmp-clean-architecture.
+  Sets up Ktlint (formatting) and Detekt (code smells + architecture rules) for a KMP project,
+  and guides Kotlin code quality during implementation: naming, KDoc, scope functions, exception
+  design, and flattening if/else branching complexity (rich enums, Map lookup tables, guard
+  clauses, exhaustive when, DSL builder splits) to satisfy Detekt complexity ceilings.
 license: Apache-2.0
 metadata:
   author: kmp-agent-skills
-  last-updated: '2026-08-24'
+  last-updated: '2026-12-01'
   keywords:
     - Ktlint
     - Detekt
@@ -76,6 +77,18 @@ metadata:
     - too many ponytail comments
     - investigation narration comment
     - state the finding not the investigation
+    - branching complexity
+    - if else chain
+    - CyclomaticComplexMethod
+    - ComplexCondition
+    - NestedBlockDepth
+    - ReturnCount
+    - LongParameterList
+    - lookup table
+    - guard clause
+    - exhaustive when
+    - rich enum
+    - DSL lambda complexity
 ---
 
 ## When to Use This Skill
@@ -85,6 +98,7 @@ Use when you need to:
 - Detect architecture violations (`:ui` importing from `:data`) via static analysis
 - Wire Ktlint and Detekt as CI gates on every PR
 - Configure Detekt architecture rules for the 6-layer module model
+- Flatten complex `if / else` branching or resolve Detekt complexity findings (`CyclomaticComplexMethod`, `ComplexCondition`, `NestedBlockDepth`, `ReturnCount`, `LongParameterList`)
 
 **Trigger keywords:** Ktlint, Detekt, code quality, formatting, architecture rules, CI gate,
 static analysis, lint, import check, layer violation, code style, KDoc, comment convention,
@@ -108,7 +122,9 @@ let vs run vs apply vs also, when to use with, sequence vs list, asSequence,
 ponytail comment density, too many ponytail comments, investigation narration
 comment, state the finding not the investigation, exception design, custom exception,
 sealed exception, when to use require, when to use check, generic exception, throw
-Exception, checked exceptions Kotlin.
+Exception, checked exceptions Kotlin, branching complexity, if else chain,
+CyclomaticComplexMethod, ComplexCondition, NestedBlockDepth, ReturnCount, LongParameterList,
+lookup table, guard clause, exhaustive when, rich enum, DSL lambda complexity.
 
 **Freshness rule:** Ktlint and Detekt versions change frequently — recheck the latest releases
 before pinning. Detekt architecture rule DSL changes between minor versions.
@@ -395,8 +411,9 @@ lint:
 ## References
 
 Full implementation content lives in `references/*.md`: `detekt-setup`,
-`comment-kdoc-conventions`, `kotlin-library-pattern-choices`, `changelog`. Load the
-specific file named in the pointer under its matching heading above, not all of them.
+`comment-kdoc-conventions`, `kotlin-library-pattern-choices`, `naming-and-extension-conventions`,
+`scope-functions-and-sequences`, `exception-design`, `branching-and-complexity`, `changelog`.
+Load the specific file named in the pointer under its matching heading above, not all of them.
 
 ---
 
@@ -427,6 +444,7 @@ specific file named in the pointer under its matching heading above, not all of 
 - writing a multi-paragraph inline comment that mixes "why this code exists" with mechanism detail, rejected alternatives, and exact version numbers — split it: the short WHY stays inline, the exhaustive rationale goes in `docs/reference/` with a one-line pointer left in the comment
 - documenting an extension function's return value without stating the receiver scope or precondition it assumes — callers can't tell when it's safe to call versus when to reach for the member function instead
 - a `consume*()`/getter that clears the field it just read before returning — fine with one caller, silently drops data for every other caller reading the same accessor in the same tick/request; expose a single owned `snapshot()`/`markAllRead()` instead
+- duplicating raw numeric-range `if / else` checks across files or silencing `CyclomaticComplexMethod`/`ComplexCondition` with `@Suppress` — model tier rules on a rich `enum` (deriving correlated flags to stay under `LongParameterList`), move data branches into a `Map`, extract named predicates, and split DSL builders by domain concern
 
 If Detekt reports false positives, use `@Suppress("RuleName")` at the call site, not a global exclude.
 
@@ -451,6 +469,15 @@ generic `throw Exception(...)` — Kotlin has no checked exceptions, so this
 decision matters more than in Java.
 
 Full content: `references/exception-design.md`.
+
+## Branching & Control-Flow Complexity
+
+Flatten `if / else` chains and satisfy Detekt's complexity ceilings (`ComplexCondition`,
+`CyclomaticComplexMethod`, `NestedBlockDepth`, `ReturnCount`, `TooManyFunctions`,
+`LongParameterList`) with rich enums, `Map` lookup tables, named predicates, guard clauses,
+exhaustive `when`, and domain-split DSL builders.
+
+Full content: `references/branching-and-complexity.md`.
 
 ## Output Style
 

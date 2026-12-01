@@ -73,7 +73,7 @@ When the user asks about one of these topics, invoke the corresponding skill:
 | "unit test", "runTest", "Turbine", "Flow test", "fake repository", ":core:testing" | `kmp-unit-testing` |
 | "screenshot test", "Roborazzi", "golden image", "visual regression", "CI diff" | `kmp-roborazzi` |
 | "test canvas layout", "canvas screenshot", "layout regression test", "visual accuracy", "pixel-perfect test", "arrangement test", "test node placement", "UI layout verification", "100% accuracy test" | `kmp-roborazzi` |
-| "Ktlint", "Detekt", "code quality", "formatting", "architecture rules", "CI gate" | `kmp-code-quality` |
+| "Ktlint", "Detekt", "code quality", "formatting", "architecture rules", "CI gate", "branching complexity", "if else chain", "CyclomaticComplexMethod", "ComplexCondition", "NestedBlockDepth", "ReturnCount", "LongParameterList", "lookup table", "guard clause", "exhaustive when", "rich enum", "DSL lambda complexity" | `kmp-code-quality` |
 | "benchmark", "microbenchmark", "kotlinx-benchmark", "performance number", "measure performance", "profile this", "@Benchmark", "JMH", "is this faster", "compare performance", "performance regression" | `kmp-benchmark` |
 | "web performance", "chrome devtools", "lighthouse", "performance trace", "wasm bundle size", "core web vitals", "network waterfall", "skiko performance", "compose web performance", "first paint", "wasmJs performance" | `kmp-compose-web-performance` |
 | "analytics", "event tracking", "track event", "Firebase Analytics", "screen tracking", "AnalyticsTracker", "event schema", "amplitude KMP", "mixpanel KMP" | `kmp-analytics` |

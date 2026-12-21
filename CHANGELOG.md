@@ -2,6 +2,14 @@
 
 All notable changes to kmp-agent-skills are documented here.
 
+## [Unreleased]
+
+### Chore
+
+- chore(kmp-security): update the freeRASP KMP setup to 3.1.0
+
+---
+
 ## [v3.6.0] — 2026-10-26
 
 ### Added

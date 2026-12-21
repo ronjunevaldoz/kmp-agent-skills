@@ -13,7 +13,7 @@ description: >
 license: Apache-2.0
 metadata:
   author: kmp-agent-skills
-  last-updated: '2026-08-24'
+  last-updated: '2026-12-21'
   keywords:
     - security
     - certificate pinning
@@ -132,9 +132,50 @@ exactly what pinning should reject.
 ## Root / Jailbreak / Tamper Detection — freeRASP
 
 ```kotlin
-// build.gradle.kts, commonMain
-dependencies {
-    implementation("com.aheaditec.talsec.security:freeRASP_KMP:1.1.0")
+// settings.gradle.kts
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        maven { url = uri("https://europe-west3-maven.pkg.dev/talsec-artifact-repository/plugin") }
+        maven { url = uri("https://europe-west3-maven.pkg.dev/talsec-artifact-repository/freerasp") }
+    }
+}
+
+dependencyResolutionManagement {
+    repositories {
+        mavenCentral()
+        maven { url = uri("https://europe-west3-maven.pkg.dev/talsec-artifact-repository/common") }
+        maven { url = uri("https://europe-west3-maven.pkg.dev/talsec-artifact-repository/freerasp") }
+    }
+}
+```
+
+```kotlin
+// shared/build.gradle.kts (the module that builds the iOS framework)
+plugins {
+    id("app.talsec.kmp.ios") version "3.1.0"
+}
+
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            implementation("com.aheaditec.talsec.security:freeRASP_KMP:3.1.0")
+        }
+    }
+}
+```
+
+```kotlin
+// androidApp/build.gradle.kts
+plugins {
+    id("app.talsec.plugin") version "1.1.0"
+}
+
+android {
+    talsec {
+        sdkVersion = "20.1.0" // Android SDK version of freeRASP KMP 3.1.0
+        platform = "KMP"
+    }
 }
 ```
 
@@ -148,8 +189,8 @@ object SecurityManager {
             certificateHashes = listOf("mVr/qQLO8DKTwqlL+B1qigl9NoBnbiUs8b4c2Ewcz0k="),
         ),
         iosConfig = IOSConfig(
-            bundleIds = listOf("com.example.app"),
-            teamId = "YOUR_TEAM_ID",
+            appBundleIds = listOf("com.example.app"),
+            appTeamId = "YOUR_TEAM_ID",
         ),
         isProd = true,
         killOnBypass = true,
@@ -172,10 +213,15 @@ object SecurityManager {
 Detects rooting/jailbreak (Magisk, Dopamine), Frida/Xposed hooking,
 repackaging/tampering, and emulators — call `SecurityManager.start()` once
 from app entry (`LaunchedEffect` in the root composable, or platform
-`onCreate`/`AppDelegate` equivalent). iOS needs `TalsecRuntime.xcframework`/
-`TalsecBridge.xcframework` linked in Xcode with "Embed & Sign"; Android needs
-the manifest permissions its integration guide lists (`DETECT_SCREEN_CAPTURE`
-among them) — both are one-time setup steps, not runtime code.
+`onCreate`/`AppDelegate` equivalent). iOS 15.0 is the minimum. The
+`app.talsec.kmp.ios` plugin embeds `TalsecRuntime.xcframework`/
+`TalsecBridge.xcframework` during the standard `embedAndSignAppleFrameworkForXcode`
+build phase and needs User Script Sandboxing (`ENABLE_USER_SCRIPT_SANDBOXING`) set
+to No; the `FreeRASP_KMP` Swift package is the alternative, never both. Android
+needs the `talsec { }` block above (`platform = "KMP"` makes the plugin use the
+Talsec SDK that freeRASP KMP already includes) and the manifest
+permissions its integration guide lists (`DETECT_SCREEN_CAPTURE` among them) —
+all one-time setup steps, not runtime code.
 
 **Layer detection methods, don't rely on one.** File-system checks alone are
 easily hooked with Frida/Substrate at the Kotlin/Swift layer — freeRASP's own
@@ -355,3 +401,4 @@ When asked about mobile security, respond in this order:
 | Date | Change |
 |---|---|
 | 2026-08-24 | Initial release. User asked whether code security and obfuscation were covered — confirmed obfuscation existed (`kmp-proguard-r8`, Android-only) but certificate pinning, root/jailbreak/tamper detection, secure storage as an owned topic, and iOS/Native binary stripping were all real, zero-coverage gaps. Verified every library/API before writing: Ktor has no native cross-platform pinning (real, `expect`/`actual` required); freeRASP ships a real dedicated KMP variant with real Gradle coordinates and config shape; KSafe is a real KMP encrypted-storage library with real Maven coordinates; OWASP Mobile Top 10's current version is the real 2024 release (M1-M10 verified against owasp.org); Xcode's real Archive-time strip settings for a Kotlin/Native `.framework`. Added an OWASP Mobile Top 10 coverage map cross-referencing where each category is actually handled across this collection. |
+| 2026-12-21 | Updated the freeRASP section to freeRASP KMP 3.1.0: Talsec's Maven repositories, the `app.talsec.plugin` `talsec { }` block required since 3.0.0, the `app.talsec.kmp.ios` plugin or `FreeRASP_KMP` Swift package instead of linking the XCFrameworks by hand, the `IOSConfig` fields renamed to `appBundleIds`/`appTeamId` in 3.0.0, and iOS 15.0 as the minimum. |
